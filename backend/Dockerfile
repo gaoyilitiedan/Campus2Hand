@@ -17,6 +17,9 @@ COPY campus2hand-admin/pom.xml campus2hand-admin/
 COPY campus2hand-job/pom.xml campus2hand-job/
 COPY campus2hand-server/pom.xml campus2hand-server/
 
+# 阿里云 Maven 镜像加速
+COPY settings.xml /root/.m2/settings.xml
+
 # 下载依赖（失败不阻塞，后续 compile 会补齐）
 RUN mvn dependency:go-offline -q || true
 
