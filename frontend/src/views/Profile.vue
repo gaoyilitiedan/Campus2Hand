@@ -35,10 +35,6 @@
           <span class="info-value">{{ profile.studentId }}</span>
         </div>
         <div class="info-item">
-          <span class="info-label">校园邮箱</span>
-          <span class="info-value">{{ profile.email }}</span>
-        </div>
-        <div class="info-item">
           <span class="info-label">手机号</span>
           <span class="info-value">{{ profile.phone || '未绑定' }}</span>
         </div>
