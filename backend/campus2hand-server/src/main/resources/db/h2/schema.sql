@@ -79,9 +79,11 @@ CREATE TABLE products (
     price           BIGINT        NOT NULL,
     original_price  BIGINT        DEFAULT NULL,
     category        VARCHAR(20)   NOT NULL,
-    condition       VARCHAR(20)   NOT NULL,
+    item_condition  VARCHAR(20)   NOT NULL,
     campus          VARCHAR(30)   NOT NULL,
     status          VARCHAR(20)   NOT NULL DEFAULT 'pending_review',
+    bid_count       INT           DEFAULT 0,
+    current_bid     BIGINT        DEFAULT NULL,
     view_count      INT           DEFAULT 0,
     favorite_count  INT           DEFAULT 0,
     version         INT           DEFAULT 0,
@@ -120,27 +122,20 @@ CREATE INDEX idx_fav_user ON favorites (user_id);
 
 -- 7. 订单表
 CREATE TABLE orders (
-    id                  BIGINT       NOT NULL AUTO_INCREMENT,
-    order_no            VARCHAR(32)  NOT NULL,
-    buyer_id            BIGINT       NOT NULL,
-    seller_id           BIGINT       NOT NULL,
-    product_id          BIGINT       NOT NULL,
-    amount              BIGINT       NOT NULL,
-    status              VARCHAR(20)  NOT NULL DEFAULT 'pending_payment',
-    payment_method      VARCHAR(20)  DEFAULT NULL,
-    transaction_id      VARCHAR(64)  DEFAULT NULL,
-    refund_id           VARCHAR(64)  DEFAULT NULL,
-    refund_amount       BIGINT       DEFAULT NULL,
-    refund_reason       VARCHAR(500) DEFAULT NULL,
-    refund_requested_at TIMESTAMP    DEFAULT NULL,
-    refund_completed_at TIMESTAMP    DEFAULT NULL,
-    paid_at             TIMESTAMP    DEFAULT NULL,
-    completed_at        TIMESTAMP    DEFAULT NULL,
-    cancelled_at        TIMESTAMP    DEFAULT NULL,
-    expires_at          TIMESTAMP    NOT NULL,
-    version             INT          DEFAULT 0,
-    created_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at          TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id              BIGINT       NOT NULL AUTO_INCREMENT,
+    order_no        VARCHAR(32)  NOT NULL,
+    buyer_id        BIGINT       NOT NULL,
+    seller_id       BIGINT       NOT NULL,
+    product_id      BIGINT       NOT NULL,
+    amount          BIGINT       NOT NULL,
+    status          VARCHAR(20)  NOT NULL DEFAULT 'pending',
+    bid_amount      BIGINT       DEFAULT NULL,
+    bid_message     VARCHAR(500) DEFAULT NULL,
+    completed_at    TIMESTAMP    DEFAULT NULL,
+    cancelled_at    TIMESTAMP    DEFAULT NULL,
+    version         INT          DEFAULT 0,
+    created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     CONSTRAINT uk_order_no UNIQUE (order_no)
 );
@@ -263,34 +258,37 @@ CREATE TABLE login_history (
 CREATE INDEX idx_lh_user_login ON login_history (user_id, login_at);
 
 -- ============================================================
--- 种子数据：插入测试用户和商品
+-- 种子数据：演示账号 (1 管理员 + 2 普通用户)
+-- 所有密码 BCrypt: Pass1234
 -- ============================================================
 
--- 测试用户 (密码 BCrypt: Pass1234)
+-- 管理员账号 (学号: admin001)
 INSERT INTO users (id, student_id, nickname, password_hash, email, email_verified, campus, role, status, reputation_score)
-VALUES (1, '2024010101', '张三同学', '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'zhangsan@campus.edu', TRUE, '本部校区', 'user', 'active', 4.8);
+VALUES (1, 'admin001', '系统管理员', '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'admin@campus2hand.com', TRUE, '本部校区', 'admin', 'active', 5.0);
 
+-- 普通用户1 (学号: 2024010101)
 INSERT INTO users (id, student_id, nickname, password_hash, email, email_verified, campus, role, status, reputation_score)
-VALUES (2, '2024010102', '李四同学', '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'lisi@campus.edu', TRUE, '本部校区', 'user', 'active', 4.5);
+VALUES (2, '2024010101', '张三同学', '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'zhangsan@campus.edu', TRUE, '本部校区', 'user', 'active', 4.8);
 
+-- 普通用户2 (学号: 2024010102)
 INSERT INTO users (id, student_id, nickname, password_hash, email, email_verified, campus, role, status, reputation_score)
-VALUES (3, '2024010103', '王五同学', '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'wangwu@campus.edu', TRUE, '东校区', 'user', 'active', 4.2);
+VALUES (3, '2024010102', '李四同学', '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'lisi@campus.edu', TRUE, '东校区', 'user', 'active', 4.5);
 
 -- 测试商品
-INSERT INTO products (id, user_id, title, description, price, category, condition, campus, status, created_at, updated_at)
-VALUES (1, 2, '微积分（上册）', '九成新，只有前两章有少量笔记，其余全新。高等教育出版社。', 2500, 'textbook', 'like_new', '本部校区', 'on_sale', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+INSERT INTO products (id, user_id, title, description, price, category, item_condition, campus, status, bid_count, created_at, updated_at)
+VALUES (1, 2, '微积分（上册）', '九成新，只有前两章有少量笔记，其余全新。高等教育出版社。', 2500, 'textbook', 'like_new', '本部校区', 'on_sale', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
-INSERT INTO products (id, user_id, title, description, price, category, condition, campus, status, created_at, updated_at)
-VALUES (2, 2, '大学英语四级词汇书', '全新未使用，买多了出一本。', 1500, 'textbook', 'brand_new', '本部校区', 'on_sale', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+INSERT INTO products (id, user_id, title, description, price, category, item_condition, campus, status, bid_count, created_at, updated_at)
+VALUES (2, 2, '大学英语四级词汇书', '全新未使用，买多了出一本。', 1500, 'textbook', 'brand_new', '本部校区', 'on_sale', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
-INSERT INTO products (id, user_id, title, description, price, category, condition, campus, status, created_at, updated_at)
-VALUES (3, 3, 'iPad Air 5 64G', '去年买的，一直带壳贴膜使用，无划痕无维修。配件齐全。', 320000, 'digital', 'like_new', '东校区', 'on_sale', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+INSERT INTO products (id, user_id, title, description, price, category, item_condition, campus, status, bid_count, created_at, updated_at)
+VALUES (3, 3, 'iPad Air 5 64G', '去年买的，一直带壳贴膜使用，无划痕无维修。配件齐全。', 320000, 'digital', 'like_new', '东校区', 'on_sale', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
-INSERT INTO products (id, user_id, title, description, price, category, condition, campus, status, created_at, updated_at)
-VALUES (4, 3, '台灯 LED 护眼', '宿舍用不到了，可调节亮度和色温。', 3500, 'lifestyle', 'slightly_used', '东校区', 'on_sale', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+INSERT INTO products (id, user_id, title, description, price, category, item_condition, campus, status, bid_count, created_at, updated_at)
+VALUES (4, 3, '台灯 LED 护眼', '宿舍用不到了，可调节亮度和色温。', 3500, 'lifestyle', 'slightly_used', '东校区', 'on_sale', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
-INSERT INTO products (id, user_id, title, description, price, category, condition, campus, status, created_at, updated_at)
-VALUES (5, 1, '篮球 Spalding', '只用了一个学期，手感很好。', 6000, 'sports', 'slightly_used', '本部校区', 'on_sale', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+INSERT INTO products (id, user_id, title, description, price, category, item_condition, campus, status, bid_count, created_at, updated_at)
+VALUES (5, 2, '篮球 Spalding', '只用了一个学期，手感很好。', 6000, 'sports', 'slightly_used', '本部校区', 'on_sale', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- 测试商品图片
 INSERT INTO product_images (id, product_id, url, sort_order) VALUES (1, 1, 'https://picsum.photos/seed/p1/400/400', 0);

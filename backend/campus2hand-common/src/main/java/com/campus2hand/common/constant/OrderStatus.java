@@ -4,13 +4,10 @@ import lombok.Getter;
 
 @Getter
 public enum OrderStatus {
-    PENDING("pending", "待支付", 0),
-    PAID("paid", "已支付", 1),
-    SHIPPED("shipped", "已发货", 2),
-    COMPLETED("completed", "已完成", 3),
-    CANCELLED("cancelled", "已取消", 4),
-    REFUNDING("refunding", "退款中", 5),
-    REFUNDED("refunded", "已退款", 6);
+    PENDING("pending", "待确认", 0),
+    CONFIRMED("confirmed", "已确认", 1),
+    COMPLETED("completed", "已完成", 2),
+    CANCELLED("cancelled", "已取消", 3);
 
     private final String code;
     private final String description;
@@ -35,11 +32,15 @@ public enum OrderStatus {
         return this == PENDING;
     }
 
-    public boolean canRefund() {
-        return this == PAID || this == SHIPPED;
+    public boolean canConfirm() {
+        return this == PENDING;
+    }
+
+    public boolean canComplete() {
+        return this == CONFIRMED;
     }
 
     public boolean isTerminal() {
-        return this == COMPLETED || this == CANCELLED || this == REFUNDED;
+        return this == COMPLETED || this == CANCELLED;
     }
 }

@@ -76,9 +76,11 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { getProfile } from '@/api/auth'
+import { useAbortController } from '@/composables/useAbortController'
 import { authState, clearAuth } from '@/store/auth'
 
 const router = useRouter()
+const { signal } = useAbortController()
 const profile = ref<any>(null)
 const loading = ref(true)
 const showCampusPicker = ref(false)
@@ -88,7 +90,7 @@ const campusList = ['本部校区', '东校区', '西校区', '北校区']
 async function fetchProfile() {
   loading.value = true
   try {
-    profile.value = await getProfile()
+    profile.value = await getProfile(signal.value)
   } catch (e) {
     console.error('获取个人信息失败', e)
     profile.value = authState.user

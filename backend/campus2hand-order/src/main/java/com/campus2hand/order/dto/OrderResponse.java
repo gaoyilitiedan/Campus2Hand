@@ -15,21 +15,17 @@ public class OrderResponse {
     private String orderNo;
     private Long buyerId;
     private Long sellerId;
+    private String buyerNickname;
+    private String sellerNickname;
     private Long productId;
     private String productTitle;
     private String productCoverImage;
     private Long amount;
+    private Long bidAmount;
+    private String bidMessage;
     private String status;
-    private String paymentMethod;
-    private String transactionId;
-    private Long refundAmount;
-    private String refundReason;
-    private LocalDateTime refundRequestedAt;
-    private LocalDateTime refundCompletedAt;
-    private LocalDateTime paidAt;
     private LocalDateTime completedAt;
     private LocalDateTime cancelledAt;
-    private LocalDateTime expiresAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

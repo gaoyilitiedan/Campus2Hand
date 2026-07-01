@@ -25,6 +25,8 @@ public class ProductDetailResponse {
     private String condition;
     private String campus;
     private String status;
+    private Integer bidCount;
+    private Long currentBid;
     private Integer viewCount;
     private Integer favoriteCount;
     private List<String> imageUrls;

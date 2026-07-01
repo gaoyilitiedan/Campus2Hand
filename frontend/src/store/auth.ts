@@ -6,6 +6,7 @@ interface UserInfo {
   nickname: string
   avatarUrl: string | null
   reputationScore: number
+  role: string
 }
 
 interface AuthState {

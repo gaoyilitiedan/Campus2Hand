@@ -135,6 +135,7 @@ public class AuthService {
                         .nickname(user.getNickname())
                         .avatarUrl(user.getAvatarUrl())
                         .reputationScore(user.getReputationScore())
+                        .role(user.getRole())
                         .build())
                 .build();
     }
@@ -177,6 +178,7 @@ public class AuthService {
                         .nickname(user.getNickname())
                         .avatarUrl(user.getAvatarUrl())
                         .reputationScore(user.getReputationScore())
+                        .role(user.getRole())
                         .build())
                 .build();
     }

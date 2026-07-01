@@ -22,6 +22,8 @@ export interface ProductItem {
   condition: string
   campus: string
   status: string
+  bidCount: number
+  currentBid: number | null
   viewCount: number
   favoriteCount: number
   coverImage: string | null
@@ -44,6 +46,8 @@ export interface ProductDetail {
   condition: string
   campus: string
   status: string
+  bidCount: number
+  currentBid: number | null
   viewCount: number
   favoriteCount: number
   imageUrls: string[]
@@ -62,8 +66,8 @@ export interface PageResponse<T> {
   list: T[]
 }
 
-export function searchProducts(params: ProductListParams): Promise<PageResponse<ProductItem>> {
-  return request.get('/products/search', { params }).then(res => res.data)
+export function searchProducts(params: ProductListParams, signal?: AbortSignal): Promise<PageResponse<ProductItem>> {
+  return request.get('/products/search', { params, signal }).then(res => res.data)
 }
 
 export function getProductDetail(id: number): Promise<ProductDetail> {
@@ -92,4 +96,8 @@ export function getFavorites(page: number, size: number): Promise<PageResponse<P
 
 export function delistProduct(id: number): Promise<void> {
   return request.post(`/products/${id}/delist`).then(res => res.data)
+}
+
+export function markSoldProduct(id: number): Promise<void> {
+  return request.post(`/products/${id}/mark-sold`).then(res => res.data)
 }

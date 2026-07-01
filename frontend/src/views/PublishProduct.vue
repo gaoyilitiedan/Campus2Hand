@@ -63,7 +63,7 @@
         </div>
 
         <div class="form-actions">
-          <button class="btn btn-primary btn-lg" @click="handleSubmit">发布商品</button>
+          <button class="btn btn-primary btn-lg" :disabled="publishing" @click="handleSubmit">{{ publishing ? '发布中...' : '发布商品' }}</button>
           <button class="btn btn-outline btn-lg" @click="$router.push('/')">取消</button>
         </div>
       </div>
@@ -81,9 +81,10 @@
 
 <script setup lang="ts">
 import { ref, reactive } from 'vue'
-import { campusList, addProduct, currentUser } from '@/mock/data'
+import { publishProduct } from '@/api/product'
 
 const submitted = ref(false)
+const publishing = ref(false)
 const images = ref<string[]>([])
 const colors = ['#4A90D9', '#7B68EE', '#52C41A', '#FAAD14', '#FF6B6B', '#45B7D1', '#F78FB3', '#786FA6', '#63CDDA', '#E77F67']
 
@@ -103,15 +104,18 @@ const conditions = [
   { value: 'visibly_used', label: '明显使用痕迹' },
 ]
 
+const campusList = ['主校区', '东校区', '西校区', '南校区', '北校区']
+
 function addImage() {
-  images.value.push(colors[Math.floor(Math.random() * colors.length)])
+  const seed = Date.now() + images.value.length
+  images.value.push(`https://picsum.photos/seed/${seed}/400/400`)
 }
 
 function removeImage(idx: number) {
   images.value.splice(idx, 1)
 }
 
-function handleSubmit() {
+async function handleSubmit() {
   if (!form.title || !form.description || !form.price || !form.category || !form.condition || !form.campus) {
     alert('请填写所有必填项')
     return
@@ -120,22 +124,31 @@ function handleSubmit() {
     alert('请至少上传一张商品图片')
     return
   }
-  addProduct({
-    id: '',
-    title: form.title,
-    description: form.description,
-    images: [...images.value],
-    price: Math.round(form.price * 100),
-    condition: form.condition as any,
-    category: form.category as any,
-    campus: form.campus,
-    status: 'pending_review',
-    viewCount: 0,
-    sellerId: currentUser.id,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  })
-  submitted.value = true
+  if (form.title.length < 2) {
+    alert('标题至少2个字符')
+    return
+  }
+  if (form.description.length < 10) {
+    alert('描述至少10个字符')
+    return
+  }
+  publishing.value = true
+  try {
+    await publishProduct({
+      title: form.title,
+      description: form.description,
+      price: Math.round(form.price * 100),
+      category: form.category,
+      condition: form.condition,
+      campus: form.campus,
+      imageUrls: [...images.value],
+    })
+    submitted.value = true
+  } catch (e: any) {
+    alert(e.message || '发布失败，请重试')
+  } finally {
+    publishing.value = false
+  }
 }
 </script>
 

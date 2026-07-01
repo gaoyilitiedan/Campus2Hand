@@ -7,4 +7,8 @@ import lombok.Data;
 public class CreateOrderRequest {
     @NotNull(message = "商品ID不能为空")
     private Long productId;
+
+    private Long bidAmount;
+
+    private String bidMessage;
 }

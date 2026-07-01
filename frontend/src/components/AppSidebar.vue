@@ -17,10 +17,10 @@
     </nav>
     <div v-if="!isCollapsed" class="sidebar-footer">
       <div class="footer-user">
-        <div class="footer-avatar">{{ currentUser.nickname.charAt(0) }}</div>
+        <div class="footer-avatar">{{ authState.user?.nickname?.charAt(0) || '?' }}</div>
         <div class="footer-info">
-          <div class="footer-name">{{ currentUser.nickname }}</div>
-          <div class="footer-score">信誉分 ⭐{{ currentUser.reputationScore }}</div>
+          <div class="footer-name">{{ authState.user?.nickname }}</div>
+          <div class="footer-score">信誉分 ⭐{{ authState.user?.reputationScore }}</div>
         </div>
       </div>
     </div>
@@ -30,21 +30,27 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { currentUser } from '@/mock/data'
+import { authState } from '@/store/auth'
 
 const route = useRoute()
 const isCollapsed = ref(false)
 
-const menuItems = [
-  { path: '/', label: '商品市场', icon: '📦' },
-  { path: '/publish', label: '发布商品', icon: '📝' },
-  { path: '/my-products', label: '我的商品', icon: '📋' },
-  { path: '/my-orders', label: '我的订单', icon: '🛒' },
-  { path: '/messages', label: '聊天消息', icon: '💬' },
-  { path: '/my-reviews', label: '评价管理', icon: '⭐' },
-  { path: '/my-disputes', label: '投诉工单', icon: '⚠️' },
-  { path: '/profile', label: '个人中心', icon: '👤' },
-]
+const menuItems = computed(() => {
+  const items = [
+    { path: '/', label: '商品市场', icon: '📦' },
+    { path: '/publish', label: '发布商品', icon: '📝' },
+    { path: '/my-products', label: '我的商品', icon: '📋' },
+    { path: '/my-orders', label: '我的订单', icon: '🛒' },
+    { path: '/messages', label: '聊天消息', icon: '💬' },
+    { path: '/my-reviews', label: '评价管理', icon: '⭐' },
+    { path: '/my-disputes', label: '投诉工单', icon: '⚠️' },
+    { path: '/profile', label: '个人中心', icon: '👤' },
+  ]
+  if (authState.user?.role === 'admin') {
+    items.push({ path: '/admin', label: '管理员面板', icon: '🛡️' })
+  }
+  return items
+})
 
 function isActive(path: string) {
   if (path === '/') return route.path === '/'

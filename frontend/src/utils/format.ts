@@ -34,13 +34,10 @@ export function getStatusLabel(status: string): string {
     sold: '已售出',
     delisted: '已下架',
     rejected: '审核未通过',
-    pending_payment: '待付款',
-    paid_escrow: '已付款',
-    shipped: '已发货',
+    pending: '待确认',
+    confirmed: '已确认',
     completed: '已完成',
-    cancelled: '已取消',
-    refunding: '退款中',
-    refunded: '已退款'
+    cancelled: '已取消'
   }
   return map[status] || status
 }

@@ -25,5 +25,6 @@ public class LoginResponse {
         private String nickname;
         private String avatarUrl;
         private Double reputationScore;
+        private String role;
     }
 }

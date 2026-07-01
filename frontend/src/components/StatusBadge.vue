@@ -4,17 +4,16 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { getStatusLabel } from '@/mock/data'
+import { getStatusLabel } from '@/utils/format'
 
 const props = defineProps<{ status: string }>()
 const label = computed(() => getStatusLabel(props.status))
 const badgeClass = computed(() => {
   const s = props.status
   if (['on_sale', 'completed', 'resolved'].includes(s)) return 'badge-success'
-  if (['pending_review', 'pending_payment', 'pending'].includes(s)) return 'badge-warning'
+  if (['pending_review', 'pending'].includes(s)) return 'badge-warning'
   if (['delisted', 'cancelled', 'rejected'].includes(s)) return 'badge-danger'
-  if (['sold', 'paid_escrow', 'refunded'].includes(s)) return 'badge-primary'
-  if (['refunding', 'processing'].includes(s)) return 'badge-info'
+  if (['confirmed', 'sold'].includes(s)) return 'badge-primary'
   return 'badge-info'
 })
 </script>

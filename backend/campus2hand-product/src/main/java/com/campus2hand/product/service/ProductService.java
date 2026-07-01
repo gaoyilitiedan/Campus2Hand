@@ -285,7 +285,7 @@ public class ProductService {
         List<ProductListResponse> records = favPage.getRecords().stream()
                 .map(fav -> {
                     Product p = productMapper.selectById(fav.getProductId());
-                    return p != null ? ProductListResponse.fromEntity(p, false) : null;
+                    return p != null ? buildListResponse(p) : null;
                 })
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
@@ -317,6 +317,8 @@ public class ProductService {
                 .condition(product.getItemCondition())
                 .campus(product.getCampus())
                 .status(product.getStatus())
+                .bidCount(product.getBidCount() != null ? product.getBidCount() : 0)
+                .currentBid(product.getCurrentBid())
                 .viewCount(product.getViewCount())
                 .favoriteCount(product.getFavoriteCount())
                 .imageUrls(imageUrls)
@@ -346,6 +348,8 @@ public class ProductService {
                 .condition(product.getItemCondition())
                 .campus(product.getCampus())
                 .status(product.getStatus())
+                .bidCount(product.getBidCount() != null ? product.getBidCount() : 0)
+                .currentBid(product.getCurrentBid())
                 .viewCount(product.getViewCount())
                 .favoriteCount(product.getFavoriteCount())
                 .coverImage(coverImage)

@@ -19,6 +19,8 @@ import com.campus2hand.product.entity.Product;
 import com.campus2hand.product.entity.ProductImage;
 import com.campus2hand.product.mapper.ProductImageMapper;
 import com.campus2hand.product.mapper.ProductMapper;
+import com.campus2hand.review.entity.Review;
+import com.campus2hand.review.mapper.ReviewMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,6 +41,8 @@ public class AdminService {
     private final ProductImageMapper productImageMapper;
     private final OrderMapper orderMapper;
     private final DisputeMapper disputeMapper;
+    private final ReviewMapper reviewMapper;
+
     public PageResponse<User> getUsers(int page, int size, String keyword, String status) {
         CurrentUserHolder.requireAdmin();
         LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
@@ -99,6 +103,35 @@ public class AdminService {
         log.info("Admin audited product: productId={}, action={}", productId, request.getAction());
     }
 
+    public PageResponse<Review> getReviews(int page, int size, Long targetId) {
+        CurrentUserHolder.requireAdmin();
+        LambdaQueryWrapper<Review> wrapper = new LambdaQueryWrapper<>();
+        if (targetId != null) wrapper.eq(Review::getTargetId, targetId);
+        wrapper.orderByDesc(Review::getCreatedAt);
+
+        Page<Review> result = reviewMapper.selectPage(new Page<>(page, size), wrapper);
+        return PageResponse.of(result.getRecords(), result.getTotal(), page, size);
+    }
+
+    @Transactional
+    public void deleteReview(Long reviewId) {
+        CurrentUserHolder.requireAdmin();
+        Review review = reviewMapper.selectById(reviewId);
+        if (review == null) throw new BusinessException(ErrorCode.REVIEW_NOT_ALLOWED, "评价不存在");
+        reviewMapper.deleteById(reviewId);
+        log.info("Admin deleted review: reviewId={}", reviewId);
+    }
+
+    @Transactional
+    public void forceDeleteProduct(Long productId) {
+        CurrentUserHolder.requireAdmin();
+        Product product = productMapper.selectById(productId);
+        if (product == null) throw new BusinessException(ErrorCode.PRODUCT_NOT_FOUND, "商品不存在");
+        product.setDeleted(true);
+        productMapper.updateById(product);
+        log.info("Admin force-deleted product: productId={}", productId);
+    }
+
     public PageResponse<Dispute> getDisputes(int page, int size, String status) {
         CurrentUserHolder.requireAdmin();
         LambdaQueryWrapper<Dispute> wrapper = new LambdaQueryWrapper<>();
@@ -137,6 +170,31 @@ public class AdminService {
         return PageResponse.of(records, result.getTotal(), page, size);
     }
 
+    public StatisticsResponse getStatistics() {
+        CurrentUserHolder.requireAdmin();
+        long totalUsers = userMapper.selectCount(null);
+        long activeUsers = userMapper.selectCount(new LambdaQueryWrapper<User>().eq(User::getStatus, "active"));
+        long totalProducts = productMapper.selectCount(new LambdaQueryWrapper<Product>().eq(Product::getDeleted, false));
+        long onSaleProducts = productMapper.selectCount(new LambdaQueryWrapper<Product>()
+                .eq(Product::getStatus, "on_sale").eq(Product::getDeleted, false));
+        long totalOrders = orderMapper.selectCount(null);
+        long completedOrders = orderMapper.selectCount(new LambdaQueryWrapper<Order>().eq(Order::getStatus, "completed"));
+        long pendingOrders = orderMapper.selectCount(new LambdaQueryWrapper<Order>().eq(Order::getStatus, "pending"));
+        long pendingDisputes = disputeMapper.selectCount(new LambdaQueryWrapper<Dispute>().eq(Dispute::getStatus, "pending"));
+        long totalRevenue = 0;
+
+        return StatisticsResponse.builder()
+                .totalUsers(totalUsers)
+                .activeUsers(activeUsers)
+                .totalProducts(totalProducts)
+                .onSaleProducts(onSaleProducts)
+                .totalOrders(totalOrders)
+                .completedOrders(completedOrders)
+                .pendingDisputes(pendingDisputes)
+                .totalRevenue(totalRevenue)
+                .build();
+    }
+
     public List<String> getSensitiveWords(String keyword) {
         CurrentUserHolder.requireAdmin();
         return new ArrayList<>();
@@ -154,6 +212,8 @@ public class AdminService {
 
     private OrderResponse buildOrderResponse(Order order) {
         Product product = productMapper.selectById(order.getProductId());
+        User buyer = userMapper.selectById(order.getBuyerId());
+        User seller = userMapper.selectById(order.getSellerId());
         String coverImage = productImageMapper.selectList(
                 new LambdaQueryWrapper<ProductImage>()
                         .eq(ProductImage::getProductId, order.getProductId())
@@ -166,48 +226,19 @@ public class AdminService {
                 .orderNo(order.getOrderNo())
                 .buyerId(order.getBuyerId())
                 .sellerId(order.getSellerId())
+                .buyerNickname(buyer != null ? buyer.getNickname() : null)
+                .sellerNickname(seller != null ? seller.getNickname() : null)
                 .productId(order.getProductId())
                 .productTitle(product != null ? product.getTitle() : "已删除")
                 .productCoverImage(coverImage)
                 .amount(order.getAmount())
+                .bidAmount(order.getBidAmount())
+                .bidMessage(order.getBidMessage())
                 .status(order.getStatus())
-                .paymentMethod(order.getPaymentMethod())
-                .transactionId(order.getTransactionId())
-                .refundAmount(order.getRefundAmount())
-                .refundReason(order.getRefundReason())
-                .refundRequestedAt(order.getRefundRequestedAt())
-                .refundCompletedAt(order.getRefundCompletedAt())
-                .paidAt(order.getPaidAt())
                 .completedAt(order.getCompletedAt())
                 .cancelledAt(order.getCancelledAt())
-                .expiresAt(order.getExpiresAt())
                 .createdAt(order.getCreatedAt())
                 .updatedAt(order.getUpdatedAt())
-                .build();
-    }
-
-    public StatisticsResponse getStatistics() {
-        CurrentUserHolder.requireAdmin();
-        long totalUsers = userMapper.selectCount(null);
-        long activeUsers = userMapper.selectCount(new LambdaQueryWrapper<User>().eq(User::getStatus, "active"));
-        long totalProducts = productMapper.selectCount(new LambdaQueryWrapper<Product>().eq(Product::getDeleted, false));
-        long onSaleProducts = productMapper.selectCount(new LambdaQueryWrapper<Product>()
-                .eq(Product::getStatus, "on_sale").eq(Product::getDeleted, false));
-        long totalOrders = orderMapper.selectCount(null);
-        long completedOrders = orderMapper.selectCount(new LambdaQueryWrapper<Order>().eq(Order::getStatus, "completed"));
-        long pendingDisputes = disputeMapper.selectCount(new LambdaQueryWrapper<Dispute>().eq(Dispute::getStatus, "pending"));
-        long totalRevenue = orderMapper.selectList(new LambdaQueryWrapper<Order>().eq(Order::getStatus, "completed"))
-                .stream().mapToLong(Order::getAmount).sum();
-
-        return StatisticsResponse.builder()
-                .totalUsers(totalUsers)
-                .activeUsers(activeUsers)
-                .totalProducts(totalProducts)
-                .onSaleProducts(onSaleProducts)
-                .totalOrders(totalOrders)
-                .completedOrders(completedOrders)
-                .pendingDisputes(pendingDisputes)
-                .totalRevenue(totalRevenue)
                 .build();
     }
 }

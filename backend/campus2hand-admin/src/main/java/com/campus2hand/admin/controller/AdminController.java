@@ -9,6 +9,7 @@ import com.campus2hand.common.dto.PageResponse;
 import com.campus2hand.dispute.entity.Dispute;
 import com.campus2hand.order.dto.OrderResponse;
 import com.campus2hand.product.entity.Product;
+import com.campus2hand.review.entity.Review;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -54,6 +55,26 @@ public class AdminController {
     @PutMapping("/products/{id}/audit")
     public ApiResponse<Void> auditProduct(@PathVariable Long id, @RequestBody AuditRequest request) {
         adminService.auditProduct(id, request);
+        return ApiResponse.success();
+    }
+
+    @DeleteMapping("/products/{id}")
+    public ApiResponse<Void> forceDeleteProduct(@PathVariable Long id) {
+        adminService.forceDeleteProduct(id);
+        return ApiResponse.success();
+    }
+
+    @GetMapping("/reviews")
+    public ApiResponse<PageResponse<Review>> getReviews(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) Long targetId) {
+        return ApiResponse.success(adminService.getReviews(page, size, targetId));
+    }
+
+    @DeleteMapping("/reviews/{id}")
+    public ApiResponse<Void> deleteReview(@PathVariable Long id) {
+        adminService.deleteReview(id);
         return ApiResponse.success();
     }
 

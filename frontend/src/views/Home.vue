@@ -52,10 +52,12 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { searchProducts, ProductItem } from '@/api/product'
+import { useAbortController } from '@/composables/useAbortController'
 import ProductCard from '@/components/ProductCard.vue'
 import Pagination from '@/components/Pagination.vue'
 
 const router = useRouter()
+const { signal } = useAbortController()
 const keyword = ref('')
 const category = ref('')
 const minPrice = ref<number | null>(null)
@@ -116,7 +118,7 @@ async function fetchProducts() {
       maxPrice: maxPrice.value ? maxPrice.value * 100 : undefined,
       sortBy: sortField,
       sortOrder
-    })
+    }, signal.value)
     products.value = result.list
     totalPages.value = result.pages
   } catch (e) {

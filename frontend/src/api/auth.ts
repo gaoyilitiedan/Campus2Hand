@@ -23,6 +23,7 @@ export interface LoginResponse {
     nickname: string
     avatarUrl: string | null
     reputationScore: number
+    role: string
   }
 }
 
@@ -38,6 +39,6 @@ export function refreshToken(refreshToken: string): Promise<LoginResponse> {
   return request.post('/auth/refresh', { refreshToken }).then(res => res.data)
 }
 
-export function getProfile(): Promise<any> {
-  return request.get('/users/me').then(res => res.data)
+export function getProfile(signal?: AbortSignal): Promise<any> {
+  return request.get('/users/me', { signal }).then(res => res.data)
 }

@@ -20,8 +20,19 @@
           {{ loading ? '登录中...' : '登录' }}
         </button>
       </form>
-      <div class="login-footer">
-        <span>测试账号：2024010101 / Pass1234</span>
+CREATE DATABASE campus2hand DEFAULT CHARACTER SET utf8mb4;      <div class="login-footer">
+        <div class="demo-title">🎯 演示账号</div>
+        <div class="demo-accounts">
+          <div class="demo-item" @click="fillAccount('admin001', 'Pass1234')">
+            <span class="demo-role admin">管理员</span>admin001 / Pass1234
+          </div>
+          <div class="demo-item" @click="fillAccount('2024010101', 'Pass1234')">
+            <span class="demo-role user">用户1</span>2024010101 / Pass1234
+          </div>
+          <div class="demo-item" @click="fillAccount('2024010102', 'Pass1234')">
+            <span class="demo-role user">用户2</span>2024010102 / Pass1234
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -51,6 +62,11 @@ async function handleLogin() {
   } finally {
     loading.value = false
   }
+}
+
+function fillAccount(id: string, pass: string) {
+  studentId.value = id
+  password.value = pass
 }
 </script>
 
@@ -123,7 +139,47 @@ async function handleLogin() {
 .login-footer {
   text-align: center;
   margin-top: 20px;
-  color: #999;
+}
+.demo-title {
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+.demo-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.demo-item {
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-radius: 6px;
   font-size: 12px;
+  color: #555;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+.demo-item:hover {
+  background: #e8f0fe;
+  border-color: #4A90D9;
+  color: #1E3A5F;
+}
+.demo-role {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-right: 6px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.demo-role.admin {
+  background: #fef3c7;
+  color: #d97706;
+}
+.demo-role.user {
+  background: #e0e7ff;
+  color: #4f46e5;
 }
 </style>

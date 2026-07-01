@@ -67,6 +67,12 @@ const routes: RouteRecordRaw[] = [
     name: 'Profile',
     component: () => import('@/views/Profile.vue'),
     meta: { title: '个人中心', icon: '👤' }
+  },
+  {
+    path: '/admin',
+    name: 'Admin',
+    component: () => import('@/views/Admin.vue'),
+    meta: { title: '管理员面板', icon: '🛡️', adminOnly: true }
   }
 ]
 
@@ -79,6 +85,8 @@ router.beforeEach((to, _from, next) => {
   if (to.path !== '/login' && !authState.isLoggedIn) {
     next('/login')
   } else if (to.path === '/login' && authState.isLoggedIn) {
+    next('/')
+  } else if (to.meta.adminOnly && authState.user?.role !== 'admin') {
     next('/')
   } else {
     next()

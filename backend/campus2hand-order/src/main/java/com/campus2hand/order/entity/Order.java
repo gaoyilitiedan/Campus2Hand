@@ -15,19 +15,11 @@ public class Order {
     private Long productId;
     private Long amount;
     private String status;
-    private String paymentMethod;
-    private String transactionId;
-    private String refundId;
-    private Long refundAmount;
-    private String refundReason;
-    private LocalDateTime refundRequestedAt;
-    private LocalDateTime refundCompletedAt;
-    private LocalDateTime paidAt;
+    private Long bidAmount;
+    private String bidMessage;
     private LocalDateTime completedAt;
     private LocalDateTime cancelledAt;
     private LocalDateTime expiresAt;
-    @TableField(exist = false)
-    private Integer settlementRetryCount;
     @Version
     private Integer version;
     private LocalDateTime createdAt;

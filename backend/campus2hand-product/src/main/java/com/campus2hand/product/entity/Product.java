@@ -15,9 +15,12 @@ public class Product {
     private Long price;
     private Long originalPrice;
     private String category;
+    @TableField("item_condition")
     private String itemCondition;
     private String campus;
     private String status;
+    private Integer bidCount;
+    private Long currentBid;
     private Integer viewCount;
     private Integer favoriteCount;
     @Version
