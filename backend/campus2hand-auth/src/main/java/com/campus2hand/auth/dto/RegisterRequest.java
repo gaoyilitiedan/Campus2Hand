@@ -16,11 +16,10 @@ public class RegisterRequest {
     private String campusPassword;
 
     @NotBlank(message = "平台密码不能为空")
-    @Size(min = 8, max = 32, message = "密码长度8-32字符")
-    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).+$", message = "密码需包含大小写字母和数字")
+    @Size(min = 6, max = 32, message = "密码长度6-32字符")
     private String platformPassword;
 
-    @NotBlank(message = "校园邮箱不能为空")
+    
     @Email(message = "邮箱格式不正确")
     private String campusEmail;
 

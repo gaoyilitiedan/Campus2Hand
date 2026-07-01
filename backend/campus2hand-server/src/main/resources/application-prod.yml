@@ -14,6 +14,9 @@ spring:
           max-idle: 16
           min-idle: 8
 
+app:
+  base-url: ${APP_BASE_URL:https://campus2hand.com}
+
 mybatis-plus:
   configuration:
     log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
