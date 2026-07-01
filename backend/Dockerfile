@@ -22,7 +22,7 @@ RUN mvn dependency:go-offline -q || true
 
 # 复制源码并构建
 COPY . .
-RUN mvn clean package -pl campus2hand-server -am -DskipTests -q
+RUN mvn clean package -pl campus2hand-server -am -DskipTests
 
 # ─── 运行时 ───
 FROM eclipse-temurin:17-jre-alpine
