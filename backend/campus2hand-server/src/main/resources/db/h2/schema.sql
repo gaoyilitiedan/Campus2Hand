@@ -258,21 +258,25 @@ CREATE TABLE login_history (
 CREATE INDEX idx_lh_user_login ON login_history (user_id, login_at);
 
 -- ============================================================
--- 种子数据：演示账号 (1 管理员 + 2 普通用户)
+-- 管理员账号 (学号: admin001) / 普通用户 (2024010101, 2024010102, 2024010103)
 -- 所有密码 BCrypt: Pass1234
 -- ============================================================
 
 -- 管理员账号 (学号: admin001)
 INSERT INTO users (id, student_id, nickname, password_hash, email, email_verified, campus, role, status, reputation_score)
-VALUES (1, 'admin001', '系统管理员', '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'admin@campus2hand.com', TRUE, '本部校区', 'admin', 'active', 5.0);
+VALUES (1, 'admin001', '系统管理员', '$2a$10$4jcIzE6gWpGZiC7mRgEDX.l2Qvmn18iPmqxkyAVgr8fMmkmwhtNAC', 'admin@campus2hand.com', TRUE, '本部校区', 'admin', 'active', 5.0);
 
 -- 普通用户1 (学号: 2024010101)
 INSERT INTO users (id, student_id, nickname, password_hash, email, email_verified, campus, role, status, reputation_score)
-VALUES (2, '2024010101', '张三同学', '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'zhangsan@campus.edu', TRUE, '本部校区', 'user', 'active', 4.8);
+VALUES (2, '2024010101', '张三同学', '$2a$10$4jcIzE6gWpGZiC7mRgEDX.l2Qvmn18iPmqxkyAVgr8fMmkmwhtNAC', 'zhangsan@campus.edu', TRUE, '本部校区', 'user', 'active', 4.8);
 
 -- 普通用户2 (学号: 2024010102)
 INSERT INTO users (id, student_id, nickname, password_hash, email, email_verified, campus, role, status, reputation_score)
-VALUES (3, '2024010102', '李四同学', '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'lisi@campus.edu', TRUE, '东校区', 'user', 'active', 4.5);
+VALUES (3, '2024010102', '李四同学', '$2a$10$4jcIzE6gWpGZiC7mRgEDX.l2Qvmn18iPmqxkyAVgr8fMmkmwhtNAC', 'lisi@campus.edu', TRUE, '东校区', 'user', 'active', 4.5);
+
+-- 普通用户3 (学号: 2024010103)
+INSERT INTO users (id, student_id, nickname, password_hash, email, email_verified, campus, role, status, reputation_score)
+VALUES (4, '2024010103', '王五同学', '$2a$10$4jcIzE6gWpGZiC7mRgEDX.l2Qvmn18iPmqxkyAVgr8fMmkmwhtNAC', 'wangwu@campus.edu', TRUE, '东校区', 'user', 'active', 4.2);
 
 -- 测试商品
 INSERT INTO products (id, user_id, title, description, price, category, item_condition, campus, status, bid_count, created_at, updated_at)

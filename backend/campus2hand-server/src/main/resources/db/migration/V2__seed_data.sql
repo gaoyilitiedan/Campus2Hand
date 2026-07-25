@@ -1,7 +1,7 @@
 -- ============================================================
 -- Campus2Hand 种子数据 V2
 -- 说明: 敏感词库 + 演示账号 + 测试商品
--- 所有密码 BCrypt: Pass1234
+-- 所有密码 BCrypt: Pass1234 (hash: $2a$10$4jcIzE6...)
 -- ============================================================
 
 INSERT INTO `sensitive_words` (`word`) VALUES
@@ -9,12 +9,13 @@ INSERT INTO `sensitive_words` (`word`) VALUES
 ('假币'), ('发票'), ('代办'), ('代考'), ('替考'),
 ('作弊'), ('窃听'), ('偷拍'), ('迷药'), ('管制刀具');
 
--- 演示账号 (密码 Pass1234, BCrypt: $2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS)
+-- 演示账号 (密码 Pass1234, BCrypt: $2a$10$4jcIzE6gWpGZiC7mRgEDX.l2Qvmn18iPmqxkyAVgr8fMmkmwhtNAC)
 INSERT INTO `users` (`id`, `student_id`, `nickname`, `password_hash`, `email`, `email_verified`, `campus`, `role`, `status`, `reputation_score`)
 VALUES
-(1, 'admin001',  '系统管理员', '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'admin@campus2hand.com',      1, '主校区',   'admin', 'active', 5.0),
-(2, '2024010101', '张三同学',   '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'zhangsan@campus.edu', 1, '主校区',   'user',  'active', 4.8),
-(3, '2024010102', '李四同学',   '$2a$10$C9Z0/MOdzbhS5PhQ3csecOTzlrPEnqBSm2YINO90HKj6YQASxwEaS', 'lisi@campus.edu',      1, '东校区',   'user',  'active', 4.5);
+(1, 'admin001',  '系统管理员', '$2a$10$4jcIzE6gWpGZiC7mRgEDX.l2Qvmn18iPmqxkyAVgr8fMmkmwhtNAC', 'admin@campus2hand.com',      1, '主校区',   'admin', 'active', 5.0),
+(2, '2024010101', '张三同学',   '$2a$10$4jcIzE6gWpGZiC7mRgEDX.l2Qvmn18iPmqxkyAVgr8fMmkmwhtNAC', 'zhangsan@campus.edu', 1, '本部校区', 'user',  'active', 4.8),
+(3, '2024010102', '李四同学',   '$2a$10$4jcIzE6gWpGZiC7mRgEDX.l2Qvmn18iPmqxkyAVgr8fMmkmwhtNAC', 'lisi@campus.edu',      1, '东校区',   'user',  'active', 4.5),
+(4, '2024010103', '王五同学',   '$2a$10$4jcIzE6gWpGZiC7mRgEDX.l2Qvmn18iPmqxkyAVgr8fMmkmwhtNAC', 'wangwu@campus.edu',    1, '东校区',   'user',  'active', 4.2);
 
 -- 测试商品
 INSERT INTO `products` (`id`, `user_id`, `title`, `description`, `price`, `category`, `item_condition`, `campus`, `status`, `created_at`, `updated_at`)

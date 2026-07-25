@@ -20,7 +20,7 @@
           {{ loading ? '登录中...' : '登录' }}
         </button>
       </form>
-CREATE DATABASE campus2hand DEFAULT CHARACTER SET utf8mb4;      <div class="login-footer">
+      <div class="login-footer">
         <div class="demo-title">🎯 演示账号</div>
         <div class="demo-accounts">
           <div class="demo-item" @click="fillAccount('admin001', 'Pass1234')">
@@ -31,6 +31,9 @@ CREATE DATABASE campus2hand DEFAULT CHARACTER SET utf8mb4;      <div class="logi
           </div>
           <div class="demo-item" @click="fillAccount('2024010102', 'Pass1234')">
             <span class="demo-role user">用户2</span>2024010102 / Pass1234
+          </div>
+          <div class="demo-item" @click="fillAccount('2024010103', 'Pass1234')">
+            <span class="demo-role user">用户3</span>2024010103 / Pass1234
           </div>
         </div>
       </div>
